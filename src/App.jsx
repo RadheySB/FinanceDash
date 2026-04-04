@@ -29,15 +29,19 @@ function App() {
   const symbol = currency === 'INR' ? '₹' : '$';
 
   return (
-    /* FIXED: Using min-h-[100dvh] and w-full to prevent white strips on mobile */
     <div className={`min-h-[100dvh] w-full flex transition-colors duration-500 ${
       isDark ? 'bg-[#020617] text-white' : 'bg-slate-50 text-slate-900'
     }`}>
       
+      {/* Sidebar now handles its own mobile toggle state */}
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
       
-      {/* FIXED: Added pb-20 for mobile padding so bottom of cards aren't cut off */}
-      <main className="flex-1 lg:ml-64 p-4 md:p-8 pb-20">
+      {/* MODIFIED: 
+          - lg:ml-64: Margin only on large screens.
+          - pt-20: Space for the hamburger button on mobile.
+          - lg:pt-8: Standard padding on desktop.
+      */}
+      <main className="flex-1 lg:ml-64 p-4 md:p-8 pt-20 lg:pt-8 pb-24">
         
         {/* --- OVERVIEW TAB --- */}
         {activeTab === 'overview' && (
@@ -66,7 +70,7 @@ function App() {
               ].map((card, i) => (
                 <div key={i} className={`${
                   isDark ? 'bg-[#0f172a] border-slate-800' : 'bg-white border-slate-100'
-                } p-6 rounded-3xl shadow-sm border transition-all hover:scale-[1.02]`}>
+                } p-6 rounded-3xl shadow-sm border transition-all hover:scale-[1.01]`}>
                   <div className="flex justify-between items-start mb-4">
                     <div className={`p-2 rounded-xl ${card.bg} ${card.color}`}>{card.icon}</div>
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{card.label}</span>
@@ -91,6 +95,7 @@ function App() {
               <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
                 Transaction History
               </h1>
+              <p className="text-slate-500 text-sm">Full record of all financial activity.</p>
             </header>
             <TransactionList />
           </div>
@@ -107,20 +112,20 @@ function App() {
 
             <div className="space-y-6">
               <div className={`${isDark ? 'bg-[#0f172a] border-slate-800' : 'bg-white border-slate-100'} p-6 md:p-8 rounded-3xl shadow-sm border`}>
-                <h3 className="text-xs font-bold text-slate-500 uppercase mb-6 tracking-widest">System Preferences</h3>
-                <div className="flex items-center justify-between py-4 border-b border-slate-800/50">
-                  <p className="text-sm font-medium">Currency Display</p>
+                <h3 className="text-xs font-bold text-slate-500 uppercase mb-6 tracking-widest">Preferences</h3>
+                <div className="flex items-center justify-between py-4 border-b border-slate-800/20">
+                  <p className="text-sm font-medium">Currency Symbol</p>
                   <select 
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className={`bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl outline-none cursor-pointer`}
+                    className={`bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl outline-none cursor-pointer hover:bg-blue-700 transition-all`}
                   >
                     <option value="INR">INR (₹)</option>
                     <option value="USD">USD ($)</option>
                   </select>
                 </div>
                 <div className="flex items-center justify-between py-4">
-                  <p className="text-sm font-medium">User Profile</p>
+                  <p className="text-sm font-medium">Profile Name</p>
                   <span className="font-bold text-sm">Radheyshyam</span>
                 </div>
               </div>
