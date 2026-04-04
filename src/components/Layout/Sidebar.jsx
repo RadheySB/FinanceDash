@@ -1,61 +1,113 @@
-import React from 'react';
-import { LayoutDashboard, Receipt, Settings, UserCircle, Sun, Moon } from 'lucide-react';
+import React, { useState } from 'react';
+import { 
+  LayoutDashboard, 
+  ReceiptText, 
+  Settings as SettingsIcon, 
+  Sun, 
+  Moon, 
+  Menu, 
+  X 
+} from 'lucide-react';
 import { useDashboard } from '../../context/DashboardContext';
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
-  const { role, setRole, theme, setTheme } = useDashboard();
+  const { theme, setTheme, role, setRole } = useDashboard();
+  const [isOpen, setIsOpen] = useState(false); // Mobile toggle state
+
+  const isDark = theme === 'dark';
 
   const menuItems = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'transactions', label: 'Transactions', icon: Receipt },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={20} /> },
+    { id: 'transactions', label: 'Transactions', icon: <ReceiptText size={20} /> },
+    { id: 'settings', label: 'Settings', icon: <SettingsIcon size={20} /> },
   ];
 
+  const toggleSidebar = () => setIsOpen(!isOpen);
+
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 h-screen fixed left-0 top-0 flex flex-col p-6 z-50">
-      <div className="flex items-center gap-3 mb-10 px-2">
-        <div className="bg-blue-600 p-2 rounded-lg text-white"><LayoutDashboard size={20} /></div>
-        <span className="text-xl font-bold text-white uppercase tracking-tighter">FinanceDash</span>
-      </div>
+    <>
+      {/* --- MOBILE HAMBURGER BUTTON --- */}
+      <button 
+        onClick={toggleSidebar}
+        className={`fixed top-4 left-4 z-[60] p-2 rounded-lg lg:hidden shadow-lg ${
+          isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-800'
+        }`}
+      >
+        {isOpen ? <X size={24} /> : <Menu size={24} />}
+      </button>
 
-      <nav className="flex-1 space-y-2">
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setActiveTab(item.id)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-              activeTab === item.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'hover:bg-slate-800'
-            }`}
-          >
-            <item.icon size={20} />
-            <span className="font-medium">{item.label}</span>
-          </button>
-        ))}
+      {/* --- MOBILE OVERLAY (Darkens background when sidebar is open) --- */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-[40] lg:hidden backdrop-blur-sm"
+          onClick={toggleSidebar}
+        />
+      )}
 
-        {/* --- NEW THEME TOGGLE BUTTON --- */}
-        <button 
-          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-          className="w-full flex items-center gap-3 px-4 py-3 mt-4 rounded-xl border border-slate-800 hover:bg-slate-800 transition-all text-slate-400 hover:text-white"
-        >
-          {theme === 'light' ? <Moon size={20}/> : <Sun size={20}/>}
-          <span className="font-medium">{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
-        </button>
-      </nav>
+      {/* --- THE SIDEBAR --- */}
+      <aside className={`
+        fixed top-0 bottom-0 z-[50] w-64 transition-all duration-300 ease-in-out
+        ${isDark ? 'bg-[#0f172a] border-slate-800' : 'bg-white border-slate-100'} 
+        border-r lg:left-0 
+        ${isOpen ? 'left-0' : '-left-full'}
+      `}>
+        <div className="p-6">
+          <div className="flex items-center gap-3 mb-10">
+            <div className="bg-blue-600 p-2 rounded-lg text-white">
+              <LayoutDashboard size={24} />
+            </div>
+            <h1 className="text-xl font-black tracking-tighter">FINANCEDASH</h1>
+          </div>
 
-      <div className="mt-auto pt-6 border-t border-slate-800">
-        <div className="bg-slate-800/50 rounded-2xl p-4">
-          <p className="text-[10px] text-slate-500 uppercase font-bold mb-2">User Mode</p>
-          <select 
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="w-full bg-slate-700 text-xs text-white rounded-lg px-2 py-2 outline-none cursor-pointer"
-          >
-            <option value="admin">Admin (Full)</option>
-            <option value="viewer">Viewer (Read)</option>
-          </select>
+          <nav className="space-y-2">
+            {menuItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setIsOpen(false); // Close on click for mobile
+                }}
+                className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                  activeTab === item.id
+                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+                    : `hover:bg-blue-600/10 ${isDark ? 'text-slate-400' : 'text-slate-500'}`
+                }`}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="mt-8 pt-8 border-t border-slate-800/50">
+            <button
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-bold transition-all border ${
+                isDark ? 'border-slate-800 text-slate-300 hover:bg-slate-800' : 'border-slate-100 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {isDark ? <Sun size={20} /> : <Moon size={20} />}
+              {isDark ? 'Light Mode' : 'Dark Mode'}
+            </button>
+          </div>
         </div>
-      </div>
-    </aside>
+
+        {/* Role Switcher at Bottom */}
+        <div className="absolute bottom-0 left-0 right-0 p-6">
+           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 block">User Mode</label>
+           <select 
+             value={role}
+             onChange={(e) => setRole(e.target.value)}
+             className={`w-full p-3 rounded-xl text-xs font-bold outline-none cursor-pointer border ${
+               isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-slate-50 border-slate-200'
+             }`}
+           >
+             <option value="admin">Admin (Full)</option>
+             <option value="viewer">Viewer (Read-Only)</option>
+           </select>
+        </div>
+      </aside>
+    </>
   );
 };
 
